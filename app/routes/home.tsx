@@ -4,6 +4,7 @@ import Button from "../../components/ui/Button";
 import { ArrowRight, Layers, Clock, ArrowUpRight } from "lucide-react";
 import Upload from "../../components/Upload";
 import { useNavigate } from "react-router";
+import { MAX_UPLOAD_SIZE_MB } from "../../lib/constants";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -59,7 +60,7 @@ export default function Home() {
                 <Layers className="icon" />
               </div>
               <h3>Upload your floor plan</h3>
-              <p>Supports JPG, PNG formats up to 50MB</p>
+              <p>Supports JPG, PNG formats up to {MAX_UPLOAD_SIZE_MB}MB</p>
             </div>
             {/* <Upload /> */}
             <Upload onComplete={handleUploadComplete} />

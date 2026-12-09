@@ -226,6 +226,10 @@
         .help {
           @apply text-zinc-500 text-xs;
         }
+
+        .error {
+          @apply text-red-600 text-xs font-medium;
+        }
       }
 
       &:not(.is-dragging):hover .drop-icon {

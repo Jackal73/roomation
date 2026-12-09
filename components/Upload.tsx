@@ -2,6 +2,7 @@ import { CheckCircle2, ImageIcon, UploadIcon } from "lucide-react";
 import React, { useCallback, useState } from "react";
 import { useOutletContext } from "react-router";
 import {
+  MAX_UPLOAD_SIZE_MB,
   PROGRESS_INCREMENT,
   PROGRESS_INTERVAL_MS,
   REDIRECT_DELAY_MS,
@@ -15,6 +16,7 @@ const Upload = ({ onComplete }: UploadProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [error, setError] = useState("");
 
   const { isSignedIn } = useOutletContext<AuthContext>();
 
@@ -22,16 +24,28 @@ const Upload = ({ onComplete }: UploadProps) => {
     (file: File) => {
       if (!isSignedIn) return;
 
+      const allowedTypes = ["image/jpeg", "image/pjpeg", "image/png"];
+      if (!allowedTypes.includes(file.type)) {
+        setError("Please upload a JPEG or PNG image.");
+        return;
+      }
+      if (file.size > MAX_UPLOAD_SIZE_MB * 1024 * 1024) {
+        setError(`File must be ${MAX_UPLOAD_SIZE_MB}MB or smaller.`);
+        return;
+      }
+
+      setError("");
       setFile(file);
 
       setProgress(0);
 
       const reader = new FileReader();
       reader.onerror = () => {
+        setError("Unable to read this file. Please try again.");
         setFile(null);
         setProgress(0);
       };
-      reader.onloadend = () => {
+      reader.onload = () => {
         const base64Data = reader.result as string;
 
         const interval = setInterval(() => {
@@ -70,10 +84,7 @@ const Upload = ({ onComplete }: UploadProps) => {
     if (!isSignedIn) return;
 
     const droppedFile = e.dataTransfer.files[0];
-    const allowedTypes = ["image/jpeg", "image/png"];
-    if (droppedFile && allowedTypes.includes(droppedFile.type)) {
-      processFile(droppedFile);
-    }
+    if (droppedFile) processFile(droppedFile);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -82,6 +93,7 @@ const Upload = ({ onComplete }: UploadProps) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       processFile(selectedFile);
+      e.currentTarget.value = "";
     }
   };
 
@@ -110,7 +122,8 @@ const Upload = ({ onComplete }: UploadProps) => {
                 ? "Click to upload or just drag and drop"
                 : "Sign in or sign up with Puter to upload"}
             </p>
-            <p className="help">Maximum file size is 50MB</p>
+            <p className="help">Maximum file size is {MAX_UPLOAD_SIZE_MB}MB</p>
+            {error && <p className="error">{error}</p>}
           </div>
         </div>
       ) : (
