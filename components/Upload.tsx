@@ -23,9 +23,14 @@ const Upload = ({ onComplete }: UploadProps) => {
       if (!isSignedIn) return;
 
       setFile(file);
+
       setProgress(0);
 
       const reader = new FileReader();
+      reader.onerror = () => {
+        setFile(null);
+        setProgress(0);
+      };
       reader.onloadend = () => {
         const base64Data = reader.result as string;
 
@@ -65,7 +70,8 @@ const Upload = ({ onComplete }: UploadProps) => {
     if (!isSignedIn) return;
 
     const droppedFile = e.dataTransfer.files[0];
-    if (droppedFile && droppedFile.type.startsWith("image/")) {
+    const allowedTypes = ["image/jpeg", "image/png"];
+    if (droppedFile && allowedTypes.includes(droppedFile.type)) {
       processFile(droppedFile);
     }
   };
@@ -83,7 +89,7 @@ const Upload = ({ onComplete }: UploadProps) => {
     <div className="upload">
       {!file ? (
         <div
-          className={`dropzone ${isDragging ? "isDragging" : ""}`}
+          className={`dropzone ${isDragging ? "is-dragging" : ""}`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
@@ -121,12 +127,10 @@ const Upload = ({ onComplete }: UploadProps) => {
 
             <div className="progress">
               <div className="bar" style={{ width: `${progress}%` }} />
-              <p className="status-text">
-                {progress < 100
-                  ? "Analyzing Floor Plan ..."
-                  : "Redirecting ..."}
-              </p>
             </div>
+            <p className="status-text">
+              {progress < 100 ? "Analyzing Floor Plan ..." : "Redirecting ..."}
+            </p>
           </div>
         </div>
       )}

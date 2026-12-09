@@ -59,7 +59,7 @@ export default function Home() {
                 <Layers className="icon" />
               </div>
               <h3>Upload your floor plan</h3>
-              <p>Supports JPG, PNG formats up to 10MB</p>
+              <p>Supports JPG, PNG formats up to 50MB</p>
             </div>
             {/* <Upload /> */}
             <Upload onComplete={handleUploadComplete} />
